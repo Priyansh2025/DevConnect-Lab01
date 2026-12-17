@@ -14,56 +14,44 @@ public class Project {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long projectId;
 
-    @Column(name = "project_title",
-            nullable = false)
+    @Column(name = "project_title", nullable = false)
     private String projectTitle;
 
-    @Column(name = "project_description",
-            nullable = false)
+    @Column(name = "project_description", nullable = false)
     private String projectDescription;
-
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "project_skills",
-            joinColumns = @JoinColumn(name = "projectId"))
-    private List<String> skills = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
     private Developer projectOwner;
 
-    @OneToMany(
-            mappedBy = "project",
-            fetch = FetchType.LAZY,
-            cascade = CascadeType.ALL
-    )
+    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProjectMember> members = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "project_tech_stack",
-            joinColumns = @JoinColumn(name = "project_id"),
-            inverseJoinColumns = @JoinColumn(name = "skill_id")
-    )
+    @JoinTable(name = "project_tech_stack", joinColumns = @JoinColumn(name = "project_id"), inverseJoinColumns = @JoinColumn(name = "skill_id"))
     private List<Skill> techStack = new ArrayList<>();
-
 
     @Column(name = "created_at")
     private LocalDateTime projectCreatedAt;
+    @Column(name = "updated_at")
+    private LocalDateTime projectUpdatedAt;
 
     @Column(name = "github_url")
     private String gitHubUrl;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "project_members")
-    private List<Long> memberIds;
-
     @PrePersist
     protected void onCreate() {
         this.projectCreatedAt = LocalDateTime.now();
+        this.projectUpdatedAt = this.projectCreatedAt;
     }
 
-    public Project() {}
+    @PreUpdate
+    protected void onUpdate() {
+        this.projectUpdatedAt = LocalDateTime.now();
+    }
 
+    public Project() {
+    }
 
     public Long getProjectId() {
         return projectId;
@@ -89,14 +77,6 @@ public class Project {
         this.projectDescription = projectDescription;
     }
 
-    public List<String> getSkills() {
-        return skills;
-    }
-
-    public void setSkills(List<String> skills) {
-        this.skills = skills;
-    }
-
     public LocalDateTime getProjectCreatedAt() {
         return projectCreatedAt;
     }
@@ -111,14 +91,6 @@ public class Project {
 
     public void setGitHubUrl(String gitHubUrl) {
         this.gitHubUrl = gitHubUrl;
-    }
-
-    public List<Long> getMemberIds() {
-        return memberIds;
-    }
-
-    public void setMemberIds(List<Long> memberIds) {
-        this.memberIds = memberIds;
     }
 
     public Developer getProjectOwner() {
@@ -142,6 +114,16 @@ public class Project {
     }
 
     public void setTechStack(List<Skill> techStack) {
-        this.techStack = techStack;
+        this.techStack = techStack == null
+                ? new ArrayList<>()
+                : new ArrayList<>(techStack);
+    }
+
+    public LocalDateTime getProjectUpdatedAt() {
+        return projectUpdatedAt;
+    }
+
+    public void setProjectUpdatedAt(LocalDateTime projectUpdatedAt) {
+        this.projectUpdatedAt = projectUpdatedAt;
     }
 }

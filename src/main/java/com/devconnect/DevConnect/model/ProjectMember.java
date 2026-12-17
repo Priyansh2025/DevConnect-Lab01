@@ -5,12 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(
-        name = "project_members",
-        uniqueConstraints = @UniqueConstraint(
-                columnNames = {"developer_id", "project_id"}
-        )
-)
+@Table(name = "project_members", uniqueConstraints = @UniqueConstraint(columnNames = { "developer_id", "project_id" }))
 public class ProjectMember {
 
     @Id
@@ -37,8 +32,8 @@ public class ProjectMember {
         this.joinedAt = LocalDateTime.now();
     }
 
-
-    public ProjectMember() {}
+    public ProjectMember() {
+    }
 
     public Long getId() {
         return id;
